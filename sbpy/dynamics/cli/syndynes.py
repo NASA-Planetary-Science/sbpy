@@ -55,8 +55,15 @@ parser.add_argument(
     "--beta",
     type=float,
     action="extend",
+    nargs="+",
     default=[1, 0.1, 0.01, 0.001],
     help="beta values to simulate (default: 1, 0.1, 0.01, 0.001)",
+)
+parser.add_argument(
+    "--synchrones",
+    type=int,
+    default=5,
+    help="show approximately this many synchrones (default: 5)",
 )
 parser.add_argument(
     "--no-orbit",
@@ -64,6 +71,8 @@ parser.add_argument(
     action="store_false",
     help="do not save the orbit positions",
 )
+parser.add_argument("--xlim", type=float, nargs=2, help="x-axis limits")
+parser.add_argument("--ylim", type=float, nargs=2, help="y-axis limits")
 
 
 def get_state_from_horizons(target: str, date: Time, **kwargs) -> State:
@@ -73,14 +82,19 @@ def get_state_from_horizons(target: str, date: Time, **kwargs) -> State:
         tab["k1"].unit = u.dimensionless_unscaled
     tab["date"] = Time(tab["datetime_jd"], format="jd")
     eph = Ephem.from_table(tab)
-    return State.from_ephem(eph, frame="icrs")
+    return State.from_ephem(eph, frame="icrs")[0]
 
 
-def plot(dust: SynGenerator, plot_orbit: bool):
+def plot(dust: SynGenerator, n_synchrones: int, plot_orbit: bool, xlim, ylim):
     fig, ax = plt.subplots()
 
     syndynes = dust.syndynes()
     syndynes[:-1].plot(ax)
+
+    if n_synchrones > 0:
+        synchrones = dust.synchrones()
+        stride = len(synchrones) // n_synchrones
+        synchrones[stride - 1 :: stride].plot(ax, ls="--")
 
     if plot_orbit:
         dt = np.linspace(-2, 2) * u.d
@@ -91,9 +105,19 @@ def plot(dust: SynGenerator, plot_orbit: bool):
         xlabel="$\\Delta$RA (arcsec)",
         ylabel="$\\Delta$Dec (arcsec)",
     )
+
+    if xlim:
+        ax.set_xlim(*xlim)
+    else:
+        ax.invert_xaxis()
+
+    if ylim:
+        ax.set_ylim(*ylim)
+
     ax.legend()
+    ax.minorticks_on()
     fig.tight_layout()
-    fig.show()
+    plt.show(block=True)
 
 
 def main():
@@ -112,4 +136,4 @@ def main():
 
     dust = SynGenerator(target, args.beta, ages, observer=observer)
 
-    plot(dust, args.orbit)
+    plot(dust, args.synchrones, args.orbit, args.xlim, args.ylim)
