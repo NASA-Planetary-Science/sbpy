@@ -154,11 +154,11 @@ class DynamicalModel(abc.ABC):
         t0: float
         t1: float
         if initial.arbitrary_time:
-            t0 = initial.t.to_value("s")
-            t1 = t_final.to_value("s")
+            t0 = float(np.squeeze(initial.t.to_value("s")))
+            t1 = float(np.squeeze(t_final.to_value("s")))
         else:
-            t0 = initial.t.et
-            t1 = t_final.et
+            t0 = float(np.squeeze(initial.t.et))
+            t1 = float(np.squeeze(t_final.et))
 
         result = solve_ivp(
             self.dx_dt,
