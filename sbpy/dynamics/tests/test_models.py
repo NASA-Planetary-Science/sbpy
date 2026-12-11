@@ -104,6 +104,18 @@ def test_solve_time_as_array():
     final = solver.solve(initial, t_f)
     assert np.shape(final.t) == (1,)
 
+    # next, provide a scaler Quantity, get back a scaler
+    initial = State(r, v, 0 * u.s)
+    t_f = initial.t + 1e6 * u.s
+    final = solver.solve(initial, t_f)
+    assert np.shape(final.t) == ()
+
+    # next, provide a length-1 Quantity, get back a length-1
+    initial = State(r, v, [0] * u.s)
+    t_f = initial.t + 1e6 * u.s
+    final = solver.solve(initial, t_f)
+    assert np.shape(final.t) == (1,)
+
 
 class TestFreeExpansion:
     def test(self):
