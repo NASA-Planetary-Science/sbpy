@@ -56,6 +56,8 @@ sbpy.dynamics
 
 - Added missing `sbpy.dynamics.state.State.to_ephem`. [#434]
 
+- Allow length-1 time arrays as input to `sbpy.dynamics.models.DynamicalModel.solve`. [#461]
+
 sbpy.spectroscopy
 ^^^^^^^^^^^^^^^^^
 
