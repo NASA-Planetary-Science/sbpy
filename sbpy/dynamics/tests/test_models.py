@@ -80,6 +80,31 @@ def test_spice_prop2b():
     assert u.allclose(final.v, -v, rtol=1e-11)
 
 
+def test_solve_time_as_array():
+    """Regression test for #461
+
+    Passing a length-1 time array should be allowed.
+
+    """
+
+    r = [0, 1e6, 0] * u.km
+    v = [0, -1, 1] * u.km / u.s
+
+    solver = FreeExpansion()
+
+    # first, provide a scaler Time, get back a scaler Time
+    initial = State(r, v, Time("2023-01-01"))
+    t_f = initial.t + 1e6 * u.s
+    final = solver.solve(initial, t_f)
+    assert np.shape(final.t) == ()
+
+    # next, provide a length-1 Time, get back a length-1 Time
+    initial = State(r, v, Time(["2023-01-01"]))
+    t_f = initial.t + 1e6 * u.s
+    final = solver.solve(initial, t_f)
+    assert np.shape(final.t) == (1,)
+
+
 class TestFreeExpansion:
     def test(self):
         r = [0, 1e6, 0] * u.km
