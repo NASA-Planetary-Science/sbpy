@@ -87,6 +87,7 @@ docs = [
 
 [project.scripts]
 sbpy-ephem = "sbpy.data.ephem.cli:EphemerisCLI.run"
+sbpy-syndynes = "sbpy.dynamics.cli.syndynes:main"
 
 [project.entry-points."ginga.rv.plugins"]
 cometaryenhancements = "sbpy.ginga_plugins:setup_cometaryenhancements"
