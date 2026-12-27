@@ -11,6 +11,61 @@ from .test_ephem import patch_request  # noqa: F401
 
 
 class TestEphemCLI:
+    @pytest.mark.parametrize(
+        "service, step, end",
+        [
+            ("horizons", "5m", "--stop=2026-02-24 04:00"),
+            ("horizons", "5xyz", "--number=10"),
+            ("horizons", "min", "--number=10"),
+            ("horizons", "5s", "--number=10"),
+            ("horizons", "5", "--number=10"),
+            ("mpc", "5kg", "--number=10"),
+            ("mpc", "5", "--stop=2026-02-24 04:00"),
+            ("miriade", "1yr", "--number=10"),
+            ("miriade", "5", "--stop=2026-02-24 04:00"),
+        ],
+    )
+    def test_invalid_step(self, service, step, end, capsys):
+        """Reject invalid steps during argument parsing, before any query."""
+        with pytest.raises(SystemExit) as exc:
+            EphemerisCLI.parse_args(
+                [service, "472P", "--start=2026-02-24 02:30", f"--step={step}", end]
+            )
+
+        assert exc.value.code == 2
+        err = capsys.readouterr().err
+        assert "--step" in err
+        assert repr(step) in err
+        units = "d, h, min, yr" if service == "horizons" else "d, h, min, s"
+        assert f"time unit ({units})" in err
+        assert "5min" in err
+
+    @pytest.mark.parametrize(
+        "service, step, expected",
+        [
+            ("horizons", "1d", 1 * u.d),
+            ("horizons", "5 d**1", 5 * u.d),
+            ("horizons", "2h", 2 * u.h),
+            ("horizons", "5min", 5 * u.min),
+            ("horizons", "1yr", 1 * u.yr),
+            ("horizons", "5", 5 * u.dimensionless_unscaled),
+            ("mpc", "30s", 30 * u.s),
+            ("miriade", "30s", 30 * u.s),
+        ],
+    )
+    def test_step(self, service, step, expected):
+        args = EphemerisCLI.parse_args(
+            [
+                service,
+                "472P",
+                "--start=2026-02-23",
+                f"--step={step}",
+                "--stop=2026-02-24",
+            ]
+        )
+        assert args.step == expected
+        assert args.step.unit is expected.unit
+
     def test_format_epochs(self):
         """EphemerisCLI.parse_args will always have start and step.  Test
         number, stop, and neither."""

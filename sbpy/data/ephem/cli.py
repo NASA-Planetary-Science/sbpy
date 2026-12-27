@@ -121,8 +121,7 @@ class EphemerisCLI:
         parser.add_argument(
             "--step",
             default="1 d",
-            type=u.Quantity,
-            help="ephemeris step size with units (d, h, min)",
+            help="ephemeris step size with time units (e.g., 1d, 2h, 5min)",
         )
 
         stop_number_mutex = parser.add_mutually_exclusive_group()
@@ -197,6 +196,28 @@ class EphemerisCLI:
         args = parser.parse_args(argv)
 
         # parameter checks:
+        is_horizons = args.service == EphemerisService.horizons
+        step_units = (u.d, u.h, u.min, u.yr if is_horizons else u.s)
+        step_error = (
+            f"argument --step: invalid value {args.step!r} for {args.service}. "
+            f"Use a time unit ({', '.join(map(str, step_units))}), e.g., 5min."
+        )
+        try:
+            args.step = u.Quantity(args.step)
+        except (TypeError, ValueError):
+            parser.error(step_error)
+
+        # With a stop time, Horizons also accepts a number of epochs.
+        is_count = is_horizons and args.stop is not None and args.step.unit is u.one
+        if not is_count:
+            # Use the exact units used as keys by the ephemeris services.
+            for unit in step_units:
+                if args.step.unit == unit:
+                    args.step = args.step.to(unit)
+                    break
+            else:
+                parser.error(step_error)
+
         if args.stop is not None and args.start > args.stop:
             raise ValueError("start cannot be after stop")
 
