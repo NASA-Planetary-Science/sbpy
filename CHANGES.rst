@@ -51,6 +51,12 @@ sbpy.dynamics
 Bug Fixes
 ---------
 
+sbpy.data.ephem
+^^^^^^^^^^^^^^^
+
+- Report invalid ``--step`` units in ``sbpy-ephem`` and show how to specify
+  minutes (e.g., ``5min``). [#442]
+
 sbpy.dynamics
 ^^^^^^^^^^^^^
 
