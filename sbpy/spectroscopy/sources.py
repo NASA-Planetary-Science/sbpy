@@ -15,6 +15,7 @@ __all__ = [
 import numpy as np
 from abc import ABC
 import astropy.units as u
+from astropy.modeling.models import Tabular1D
 from astropy.utils.data import download_file, _is_url
 from astropy.utils.decorators import deprecated
 
@@ -528,6 +529,18 @@ class BlackbodySource(SpectralSource):
         return self._T
 
 
+if synphot is not None:
+    class _LinearReddening(synphot.Empirical1D):
+        def evaluate(self, inputs):
+            if self.fill_value is not None:
+                return super().evaluate(inputs)
+
+            # Synphot 1.9 calls isnan(None) for linear extrapolation.
+            # Let Astropy extrapolate, then apply synphot's negative flux policy.
+            values = Tabular1D.evaluate(self, inputs)
+            return self._process_neg_flux(inputs, values)
+
+
 class Reddening(BaseUnitlessSpectrum):
     """Class to handle simple linear reddening.
 
@@ -549,6 +562,6 @@ class Reddening(BaseUnitlessSpectrum):
         wv = [1, 2] * S.wave0
         df = (S.wave0 * S).to('').value
 
-        super().__init__(
-            synphot.Empirical1D, points=wv, lookup_table=[1, 1+df],
-            fill_value=None)
+        model = _LinearReddening(
+            points=wv.to_value(u.AA), lookup_table=[1, 1 + df], fill_value=None)
+        super().__init__(model)

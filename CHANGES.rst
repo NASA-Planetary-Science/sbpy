@@ -66,6 +66,8 @@ sbpy.dynamics
 sbpy.spectroscopy
 ^^^^^^^^^^^^^^^^^
 
+- Fix linear extrapolation in `sbpy.spectroscopy.Reddening` with synphot 1.9.
+
 - Avoid deprecation warning on flux_unit and wave_unit keyword arguments in
   `sbpy.spectroscopy.sources.SpectralSource.from_file` when using synphot's
   read_fits_spec. [#447]
