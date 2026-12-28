@@ -313,6 +313,7 @@ class TestEphemFromMiriade:
     def test_multiobj_now(self):
         eph = Ephem.from_miriade(["Ceres", "Pallas"], epochs=Time.now())
         assert len(eph.table) == 2
+        assert list(eph["target"]) == ["Ceres", "Pallas"]
 
     def test_epochTime(self):
         # utc

@@ -4,6 +4,7 @@ import pytest
 import numpy as np
 import astropy.units as u
 from astropy.modeling.models import BlackBody
+from astropy.utils.exceptions import AstropyUserWarning
 import astropy.constants as const
 synphot = pytest.importorskip("synphot")
 
@@ -59,6 +60,7 @@ class TestSpectralSource:
         s._description = 'Test star spectrum'
         S = SpectralGradient(14 * u.percent / hundred_nm, wave0=0.55 * u.um)
         s_r = s.redden(S)
+        assert u.isclose(s_r(0.45 * u.um), 0.86 * u.W / (u.m**2 * u.um))
         assert u.isclose(s_r(0.65 * u.um), 1.14 * u.W / (u.m**2 * u.um))
         assert s_r.description == (
             'Test star spectrum reddened by {} at {}'
@@ -98,6 +100,20 @@ class TestBlackbodySource:
 
 
 class TestReddening:
+    def test_linear_extrapolation(self):
+        S = SpectralGradient(30 * u.percent / hundred_nm, wave0=550 * u.nm)
+        r = Reddening(S)
+        assert u.allclose(r.waveset, [550, 1100] * u.nm)
+        with pytest.warns(AstropyUserWarning, match='negative flux'):
+            values = r([100, 450, 550, 1100, 1200] * u.nm)
+        assert np.allclose(values, [0, 0.7, 1, 2.65, 2.95])
+
+    def test_force_extrapolation(self):
+        S = SpectralGradient(14 * u.percent / hundred_nm, wave0=550 * u.nm)
+        r = Reddening(S)
+        assert r.force_extrapolation()
+        assert np.allclose(r([450, 1200] * u.nm), [1, 1.77])
+
     def test_init(self):
         S = SpectralGradient(14 * u.percent / hundred_nm, wave0=0.55 * u.um)
         r = Reddening(S)

@@ -605,7 +605,8 @@ class Ephem(DataClass):
             defined in
             `~astroquery.imcce.MiriadeClass.get_ephemerides`; refer
             to that document on information on how to modify the list
-            of queried parameters.
+            of queried parameters. If the response lacks a ``target`` column,
+            it is populated with the requested identifier for each object.
 
         Examples
         --------
@@ -733,6 +734,11 @@ class Ephem(DataClass):
                         "The following query was attempted: {:s}"
                     ).format(str(e), query.uri)
                 )
+
+            # Astroquery 0.4.12 no longer returns a target column from Miriade.
+            if "target" not in eph.colnames:
+                target = Column([str(targetid)] * len(eph), name="target")
+                eph.add_column(target, index=0)
 
             if all_eph is None:
                 all_eph = eph

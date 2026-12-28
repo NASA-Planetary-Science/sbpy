@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import astropy.units as u
 from astropy.time import Time
+from astropy.utils.introspection import minversion
 
 from ..ephem.cli import EphemerisCLI
 from .test_ephem import patch_request  # noqa: F401
@@ -87,10 +88,15 @@ class TestEphemCLI:
 
     @pytest.mark.parametrize(
         "service, target",
-        [("horizons", "1 Ceres (A801 AA)"), ("mpc", "1"), ("miriade", "Ceres")],
+        [
+            ("horizons", "1 Ceres (A801 AA)"),
+            ("mpc", "1"),
+            # With no target column, Miriade uses the requested asteroid number.
+            ("miriade", "1" if minversion("astroquery", "0.4.12") else "Ceres"),
+        ],
     )
     def test_asteroid(self, service, target, patch_request):  # noqa: F811
-        """Test services with a comet designation"""
+        """Test services with an asteroid number"""
 
         pytest.importorskip("astroquery")
 

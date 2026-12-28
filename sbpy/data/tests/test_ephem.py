@@ -95,24 +95,6 @@ def nonremote_request(self, request_type, url, **kwargs):
             ),
         ): "TestEphemerisCLI-2p-mpc.txt",
         (
-            ("URL", "http://vo.imcce.fr/webservices/miriade/ephemcc_query.php"),
-            (
-                "params",
-                "-name=2P&-type=Comet&-ep=2460538.5&-step=1.000000d&-nbd=61.0&-observer=500&-output=--jul&-tscale=UTC&"
-                "-theory=INPOP&-teph=1&-tcoor=1&-rplane=1&-oscelem=ASTORB&-mime=votable",
-            ),
-            ("data", ""),
-        ): "TestEphemerisCLI-2p-miriade.txt",
-        (
-            ("URL", "http://vo.imcce.fr/webservices/miriade/ephemcc_query.php"),
-            (
-                "params",
-                "-name=1&-type=Asteroid&-ep=2460538.5&-step=1.000000d&-nbd=61.0&-observer=500&-output=--jul&"
-                "-tscale=UTC&-theory=INPOP&-teph=1&-tcoor=1&-rplane=1&-oscelem=ASTORB&-mime=votable",
-            ),
-            ("data", ""),
-        ): "TestEphemerisCLI-ceres-miriade.txt",
-        (
             ("URL", "https://cgi.minorplanetcenter.net/cgi-bin/mpeph2.cgi"),
             ("params", ""),
             (
@@ -134,6 +116,25 @@ def nonremote_request(self, request_type, url, **kwargs):
             ("data", ""),
         ): "TestEphemerisCLI-ceres-horizons.txt",
     }
+
+    # Astroquery 0.4.12 changed both the Miriade URL and the Julian date option.
+    for endpoint, output, suffix in (
+        (
+            "http://vo.imcce.fr/webservices/miriade/ephemcc_query.php",
+            "--jul",
+            "miriade",
+        ),
+        ("https://ssp.imcce.fr/webservices/miriade/api/ephemcc.php", "--jd", "ephemcc"),
+    ):
+        for name, kind, fixture in (("2P", "Comet", "2p"), ("1", "Asteroid", "ceres")):
+            query = (
+                f"-name={name}&-type={kind}&-ep=2460538.5&-step=1.000000d&-nbd=61.0&"
+                f"-observer=500&-output={output}&-tscale=UTC&-theory=INPOP&-teph=1&"
+                "-tcoor=1&-rplane=1&-oscelem=ASTORB&-mime=votable"
+            )
+            files[(("URL", endpoint), ("params", query), ("data", ""))] = (
+                f"TestEphemerisCLI-{fixture}-{suffix}.txt"
+            )
 
     try:
         fn = files[key]
@@ -164,6 +165,15 @@ def patch_request(request):
 
     mp.setattr(BaseQuery, "_request", nonremote_request)
     return mp
+
+
+def test_miriade_target(patch_request):
+    """Keep target identifiers textual so numbers and names can be stacked."""
+    pytest.importorskip("astroquery")
+    epochs = {"start": Time("2024-08-16"), "stop": Time("2024-10-15"), "step": 1 * u.d}
+    eph = Ephem.from_miriade(1, epochs=epochs, coordtype=1)
+    assert eph.field_names[0] == "target"
+    assert isinstance(eph["target"][0], str)
 
 
 class TestEphemFromOorb:
