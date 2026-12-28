@@ -1,0 +1,27 @@
+<VOTABLE xmlns="http://www.ivoa.net/xml/VOTable/v1.3" version="1.4">
+  <!-- First two rows from Miriade ephemcc, with selected metadata. -->
+  <INFO ID="supplier" name="Supplier" value="Provided by LTE/OBSPM/CNRS" />
+  <RESOURCE>
+    <TABLE name="Miriade.ephemcc.ephemeris" nrows="2">
+      <PARAM ID="target_type" name="Target type" datatype="char" arraysize="*" ucd="src.class" value="Asteroid" />
+      <PARAM ID="target_name" name="Target name" datatype="char" arraysize="*" ucd="meta.id" value="Ceres" />
+      <PARAM ID="target_num" name="Target number" datatype="int" ucd="meta.id.part" value="1" />
+      <FIELD ID="date" name="Date" datatype="double" />
+      <FIELD ID="RA" name="RA" datatype="char" arraysize="*" unit="h min s" />
+      <FIELD ID="DEC" name="DEC" datatype="char" arraysize="*" unit="deg arcmin arcsec" />
+      <FIELD ID="dobs" name="Dobs" datatype="double" unit="au" />
+      <FIELD ID="vmag" name="VMag" datatype="double" unit="mag" />
+      <FIELD ID="phase" name="Phase" datatype="double" unit="deg" />
+      <FIELD ID="elong" name="Elong." datatype="double" unit="deg" />
+      <FIELD ID="dRAcosDEC" name="dRAcosDEC" datatype="double" unit="arcsec/min" />
+      <FIELD ID="dDEC" name="dDEC" datatype="double" unit="arcsec/min" />
+      <FIELD ID="rv" name="RV" datatype="double" unit="km/s" />
+      <DATA>
+        <TABLEDATA>
+          <TR><TD>2.460538500000e6</TD><TD>+18 34 29.83679</TD><TD>-30 54 56.0679</TD><TD>2.131084524</TD><TD>8.13</TD><TD>14.51</TD><TD>133.67</TD><TD>-0.1513E+00</TD><TD>-0.2115E-01</TD><TD>18.010</TD></TR>
+          <TR><TD>2.460539500000e6</TD><TD>+18 34 13.72509</TD><TD>-30 55 24.4978</TD><TD>2.141568766</TD><TD>8.15</TD><TD>14.75</TD><TD>132.66</TD><TD>-0.1366E+00</TD><TD>-0.1836E-01</TD><TD>18.295</TD></TR>
+        </TABLEDATA>
+      </DATA>
+    </TABLE>
+  </RESOURCE>
+</VOTABLE>

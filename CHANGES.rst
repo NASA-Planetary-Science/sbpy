@@ -28,6 +28,13 @@ sbpy.photometry
 API Changes
 -----------
 
+sbpy.data.ephem
+^^^^^^^^^^^^^^^
+
+- `sbpy.data.Ephem.from_miriade` now fills the ``target`` column with the
+  requested identifier when astroquery omits it. This restores
+  ``sbpy-ephem miriade`` with astroquery 0.4.12.
+
 sbpy.dynamics
 ^^^^^^^^^^^^^
 
