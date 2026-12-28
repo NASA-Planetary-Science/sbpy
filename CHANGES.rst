@@ -33,7 +33,7 @@ sbpy.data.ephem
 
 - `sbpy.data.Ephem.from_miriade` now fills the ``target`` column with the
   requested identifier when astroquery omits it. This restores
-  ``sbpy-ephem miriade`` with astroquery 0.4.12.
+  ``sbpy-ephem miriade`` with astroquery 0.4.12. [#467]
 
 sbpy.dynamics
 ^^^^^^^^^^^^^
@@ -67,6 +67,7 @@ sbpy.spectroscopy
 ^^^^^^^^^^^^^^^^^
 
 - Fix linear extrapolation in `sbpy.spectroscopy.Reddening` with synphot 1.9.
+  [#467]
 
 - Avoid deprecation warning on flux_unit and wave_unit keyword arguments in
   `sbpy.spectroscopy.sources.SpectralSource.from_file` when using synphot's
